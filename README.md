@@ -19,8 +19,8 @@
 | **2.4 GHz** | 574 Mbps · 2×2 MU-MIMO · 802.11ax · 20/40 MHz |
 | **5 GHz** | 1,201 Mbps · 2×2 MU-MIMO · 802.11ax · 80/160 MHz |
 | **Antennas** | 2× internal dual-band |
-| **WAN port** | 1× Gigabit Ethernet (router mode) |
-| **LAN ports** | 4× Gigabit Ethernet (router mode) · 2× Gigabit Ethernet (extender mode) |
+| **WAN port** | 1× Gigabit Ethernet |
+| **LAN ports** | 1× Gigabit Ethernet |
 | **Power** | USB-C |
 | **Max clients** | 245 |
 
