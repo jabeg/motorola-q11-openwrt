@@ -66,6 +66,13 @@ network={
 WPAEOF
     fi
 
+    # Kill Broadcom daemons that fight wpa_supplicant for radio control
+    log "Stopping Broadcom WiFi management daemons..."
+    kill $(pgrep acsd2) 2>/dev/null && log "  acsd2 stopped (was hopping channels)"
+    kill $(pgrep openwrt_wifi_agent) 2>/dev/null && log "  openwrt_wifi_agent stopped"
+    kill $(pgrep wlssk) 2>/dev/null && log "  wlssk stopped"
+    sleep 2
+
     # Stop hostapd on wl1 (5GHz AP)
     local hpid
     hpid=$(get_wl1_hostapd_pid)
@@ -88,11 +95,11 @@ WPAEOF
         || wpa_supplicant -D wext -i wl1 -c "$WPA_CONF" -B -P "$WPA_PID" 2>/dev/null
     log "wpa_supplicant started, waiting for association..."
     local i=0
-    while [ $i -lt 15 ]; do
+    while [ $i -lt 20 ]; do
         sleep 1
         local state
         state=$(wpa_cli -i wl1 status 2>/dev/null | grep "^wpa_state=" | cut -d= -f2)
-        [ "$state" = "COMPLETED" ] && break
+        [ "$state" = "ASSOCIATED" ] || [ "$state" = "COMPLETED" ] && break
         i=$((i+1))
     done
     state=$(wpa_cli -i wl1 status 2>/dev/null | grep "^wpa_state=" | cut -d= -f2)
@@ -107,14 +114,14 @@ WPAEOF
     ip link set eth0 up
     ip link set "$BRIDGE" up
 
-    # Assign management IP to br-pass so Q11 is reachable from upstream network
-    # Read current LAN IP and mask from br-lan to use the same address
+    # Assign management IP directly to wl1 so Q11 is reachable from upstream
+    # (br-pass shows NO-CARRIER when eth0 is unplugged; wl1 direct IP works regardless)
     local mgmt_ip mgmt_mask
     mgmt_ip=$(ip addr show br-lan | awk '/inet /{print $2}' | cut -d/ -f1 | head -1)
     mgmt_mask=$(ip addr show br-lan | awk '/inet /{print $2}' | cut -d/ -f2 | head -1)
     [ -z "$mgmt_ip" ] && mgmt_ip="10.10.60.210"
     [ -z "$mgmt_mask" ] && mgmt_mask="24"
-    ip addr add "${mgmt_ip}/${mgmt_mask}" dev "$BRIDGE" 2>/dev/null
+    ip addr add "${mgmt_ip}/${mgmt_mask}" dev wl1 2>/dev/null
     echo "MGMT_IP=${mgmt_ip}" >> "$CONF_FILE"
 
     log "WET bridge active: wl1 <-> eth0 (br-pass). Devices on WAN port get upstream IPs."
@@ -179,4 +186,3 @@ case "$1" in
     status) status ;;
     *)      echo "Usage: $0 {start <ssid> <pass> <enc>|stop|status}"; exit 1 ;;
 esac
-
