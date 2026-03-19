@@ -47,9 +47,8 @@ SSH is disabled by default. Enable it via the built-in CGI endpoints **without a
 The router's default IP depends on how it's connected:
 
 - **WAN port plugged into your network:** device gets a DHCP address — check your router's DHCP leases
-- **Connected directly to WAN port with no upstream:** default is `192.168.1.1`
+- **Connected directly to LAN <-> (not WAN) port with no upstream:** default is `192.168.1.1`
 
-> **Tip:** The second unit in a mesh pair typically bridges off the first. To access it directly, connect a laptop to one of its **LAN ports** and use `192.168.1.1`, or find its IP via DHCP on your main router.
 
 **1. Open the web admin** (accept the self-signed certificate warning):
 ```
@@ -71,10 +70,6 @@ ssh root@[device-ip]
 # Password: WiFi password from bottom label
 ```
 
-### Method 2 — Second unit via WAN port bridge
-
-If you have a second Q11 that's already been set up as a mesh extender attached to a first unit, access it by connecting your laptop to **one of its LAN ports** and navigating to `https://192.168.1.1/...` as above.
-
 ---
 
 ## Step 2 — Deploy This Solution
@@ -82,14 +77,14 @@ If you have a second Q11 that's already been set up as a mesh extender attached 
 Once you have SSH access, run the deploy script from your Mac/Linux machine:
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/motorola-q11-openwrt
+git clone https://github.com/jabeg/motorola-q11-openwrt
 cd motorola-q11-openwrt
 bash deploy.sh [device-ip] [root-password]
 ```
 
 Example:
 ```bash
-bash deploy.sh 10.10.60.210 MyWifiPassword123
+bash deploy.sh 10.10.10.10 MyWifiPassword123
 ```
 
 The script automatically:
